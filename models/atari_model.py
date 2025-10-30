@@ -7,15 +7,13 @@ from torch.distributions import Categorical
 
 class AtariNet(nn.Module):
 
-    def __init__(self, num_classes=4, init_weights=True):
+    def __init__(self, num_classes=4, framestack=4, init_weights=True):
         super(AtariNet, self).__init__()
 
-        self.cnn = nn.Sequential(nn.Conv2d(4, 32, kernel_size=8, stride=4),
-                                 nn.ReLU(True),
-                                 nn.Conv2d(32, 64, kernel_size=4, stride=2),
-                                 nn.ReLU(True),
-                                 nn.Conv2d(64, 64, kernel_size=3, stride=1),
-                                 nn.ReLU(True))
+        self.cnn = nn.Sequential(
+            nn.Conv2d(framestack, 32, kernel_size=8, stride=4), nn.ReLU(True),
+            nn.Conv2d(32, 64, kernel_size=4, stride=2), nn.ReLU(True),
+            nn.Conv2d(64, 64, kernel_size=3, stride=1), nn.ReLU(True))
         self.action_logits = nn.Sequential(nn.Linear(7 * 7 * 64, 512),
                                            nn.ReLU(True),
                                            nn.Linear(512, num_classes))

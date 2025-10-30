@@ -42,7 +42,7 @@ class AtariPPOAgent(PPOBaseAgent):
         self.test_env = FrameStackObservation(self.test_env,
                                               stack_size=self.nFramePerState)
 
-        self.net = AtariNet(self.env.action_space.n)
+        self.net = AtariNet(self.env.action_space.n, self.nFramePerState)
         self.net.to(self.device)
         self.lr = config["learning_rate"]
         self.update_count = config["update_ppo_epoch"]
