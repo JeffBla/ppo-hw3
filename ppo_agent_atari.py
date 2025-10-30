@@ -47,6 +47,11 @@ class AtariPPOAgent(PPOBaseAgent):
         self.lr = config["learning_rate"]
         self.update_count = config["update_ppo_epoch"]
         self.optim = torch.optim.Adam(self.net.parameters(), lr=self.lr)
+        self.scheduler = torch.optim.lr_scheduler.LinearLR(
+            self.optim,
+            start_factor=1.0,
+            end_factor=0.0,
+            total_iters=self.training_steps // self.update_sample_count)
 
     def decide_agent_actions(self, observation, eval=False):
         ### TODO ###
@@ -76,6 +81,10 @@ class AtariPPOAgent(PPOBaseAgent):
         total_v_loss = 0
         total_entropy = 0
         total_loss = 0
+
+        progress = self.total_time_step / (self.training_steps + 0.0001)
+        ent_coef = self.linear_schedule(self.entropy_coefficient,
+                                        self.entropy_coefficient_end, progress)
 
         batches = self.gae_replay_buffer.extract_batch(
             self.discount_factor_gamma, self.discount_factor_lambda)
@@ -162,6 +171,8 @@ class AtariPPOAgent(PPOBaseAgent):
                 total_loss += loss.item()
                 loss_counter += 1
 
+        self.scheduler.step()
+
         self.writer.add_scalar('PPO/Loss', total_loss / loss_counter,
                                self.total_time_step)
         self.writer.add_scalar('PPO/Surrogate Loss',
@@ -176,3 +187,8 @@ class AtariPPOAgent(PPOBaseAgent):
             \tValue Loss: {total_v_loss / loss_counter}\
             \tEntropy: {total_entropy / loss_counter}\
             ")
+
+    def linear_schedule(self, start: float, end: float,
+                        progress: float) -> float:
+        # progress ∈ [0,1]，0 表示訓練開始、1 表示結束
+        return start + (end - start) * progress

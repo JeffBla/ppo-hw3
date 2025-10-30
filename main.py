@@ -55,6 +55,10 @@ if __name__ == '__main__':
                         type=float,
                         default=0.01,
                         help='entropy loss coefficient')
+    parser.add_argument('--entropy_coefficient_end',
+                        type=float,
+                        default=0.0,
+                        help='at the end of entropy loss coefficient')
     parser.add_argument('--horizon',
                         type=int,
                         default=128,

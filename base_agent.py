@@ -26,6 +26,7 @@ class PPOBaseAgent(ABC):
         self.batch_size = int(config["batch_size"])
         self.value_coefficient = config["value_coefficient"]
         self.entropy_coefficient = config["entropy_coefficient"]
+        self.entropy_coefficient_end = config["entropy_coefficient_end"]
         self.eval_interval = config["eval_interval"]
         self.eval_episode = config["eval_episode"]
         self.env_id = config["env_id"]
