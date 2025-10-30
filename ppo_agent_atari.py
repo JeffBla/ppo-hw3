@@ -33,7 +33,10 @@ class AtariPPOAgent(PPOBaseAgent):
 
         ### TODO ###
         # initialize test_env
-        self.test_env = gym.make(self.env_id, frameskip=1, render_mode=None)
+        self.test_env = gym.make(
+            self.env_id,
+            frameskip=1,
+            render_mode="rgb_array" if self.eval_video else None)
         self.test_env = AtariPreprocessing(self.test_env,
                                            frame_skip=self.frameskip,
                                            grayscale_obs=True,
@@ -41,6 +44,11 @@ class AtariPPOAgent(PPOBaseAgent):
                                                         self.height))
         self.test_env = FrameStackObservation(self.test_env,
                                               stack_size=self.nFramePerState)
+        if self.eval_video:
+            self.test_env = gym.wrappers.RecordVideo(
+                self.test_env,
+                config["logdir"],
+                episode_trigger=lambda x: True)
 
         self.net = AtariNet(self.env.action_space.n, self.nFramePerState)
         self.net.to(self.device)

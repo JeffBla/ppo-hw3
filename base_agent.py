@@ -32,6 +32,7 @@ class PPOBaseAgent(ABC):
         self.env_id = config["env_id"]
         self.width = config["width"]
         self.height = config["height"]
+        self.eval_video = config.get("eval_video", False)
 
         self.gae_replay_buffer = GaeSampleMemory({
             "horizon": config["horizon"],
@@ -65,7 +66,7 @@ class PPOBaseAgent(ABC):
             episode_reward = 0
             episode_len = 0
             episode_idx += 1
-            while True:
+            while not self.eval_video:
                 ### TODO ###
                 # get action from net and get next information from env
                 action, value, logp_pi = self.decide_agent_actions(observation)
@@ -123,6 +124,10 @@ class PPOBaseAgent(ABC):
                 self.writer.add_scalar('Evaluate/Episode Reward', avg_score,
                                        self.total_time_step)
 
+                if self.eval_video:
+                    self.test_env.close()
+                    break
+
     def evaluate(self):
         print("==============================================")
         print("Evaluating...")
@@ -131,7 +136,8 @@ class PPOBaseAgent(ABC):
             observation, info = self.test_env.reset()
             total_reward = 0
             while True:
-                # self.test_env.render()
+                if self.eval_video:
+                    self.test_env.render()
                 action, _, _ = self.decide_agent_actions(observation,
                                                          eval=True)
                 next_observation, reward, terminate, truncate, info = self.test_env.step(
