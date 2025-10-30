@@ -70,6 +70,7 @@ class PPOBaseAgent(ABC):
                 action, value, logp_pi = self.decide_agent_actions(observation)
                 next_observation, reward, terminate, truncate, info = self.env.step(
                     action.item())
+                reward = max(-1.0, reward)
 
                 # observation must be dict before storing into gae_replay_buffer
                 # dimension of reward, value, logp_pi, done must be the same
