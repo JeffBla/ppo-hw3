@@ -33,6 +33,7 @@ class PPOBaseAgent(ABC):
         self.width = config["width"]
         self.height = config["height"]
         self.eval_video = config.get("eval_video", False)
+        self.seed = config["seed"]
 
         self.gae_replay_buffer = GaeSampleMemory({
             "horizon": config["horizon"],
@@ -129,11 +130,18 @@ class PPOBaseAgent(ABC):
                     break
 
     def evaluate(self):
+        torch.manual_seed(self.seed)
+        torch.cuda.manual_seed_all(self.seed)
+        if self.seed is not None:
+            torch.backends.cudnn.deterministic = True
+            torch.backends.cudnn.benchmark = False
         print("==============================================")
         print("Evaluating...")
         all_rewards = []
         for i in range(self.eval_episode):
-            observation, info = self.test_env.reset()
+            self.test_env.action_space.seed(self.seed)
+            self.test_env.observation_space.seed(self.seed)
+            observation, info = self.test_env.reset(seed=self.seed)
             total_reward = 0
             while True:
                 if self.eval_video:
