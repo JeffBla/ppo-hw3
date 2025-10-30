@@ -95,6 +95,7 @@ if __name__ == '__main__':
     parser.add_argument('--eval_video',
                         action='store_true',
                         help='save evaluation video')
+    parser.add_argument('--ckpt', type=str, help='directory to load model')
     args = parser.parse_args()
 
     config = vars(args)

@@ -52,6 +52,11 @@ class AtariPPOAgent(PPOBaseAgent):
 
         self.net = AtariNet(self.env.action_space.n, self.nFramePerState)
         self.net.to(self.device)
+        self.ckpt = config["ckpt"]
+        if self.ckpt != None:
+            self.net.load_state_dict(
+                torch.load(self.ckpt, map_location=self.device))
+
         self.lr = config["learning_rate"]
         self.update_count = config["update_ppo_epoch"]
         self.optim = torch.optim.Adam(self.net.parameters(), lr=self.lr)
