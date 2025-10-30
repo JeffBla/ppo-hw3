@@ -116,6 +116,9 @@ class AtariPPOAgent(PPOBaseAgent):
                 adv_train_batch = torch.from_numpy(adv_train_batch)
                 adv_train_batch = adv_train_batch.to(self.device,
                                                      dtype=torch.float32)
+                v_train_batch = torch.from_numpy(v_train_batch)
+                v_train_batch = v_train_batch.to(self.device,
+                                                 dtype=torch.float32)
                 logp_pi_train_batch = torch.from_numpy(logp_pi_train_batch)
                 logp_pi_train_batch = logp_pi_train_batch.to(
                     self.device, dtype=torch.float32)
@@ -136,11 +139,15 @@ class AtariPPOAgent(PPOBaseAgent):
                                 self.clip_epsilon) * adv_train_batch).mean()
 
                 # calculate value loss
-                value_criterion = nn.MSELoss()
-                v_loss = value_criterion(value, return_train_batch)
+                v_clip_eps = 0.2
+                v_clipped = v_train_batch + (value - v_train_batch).clamp(
+                    -v_clip_eps, v_clip_eps)
+                v_loss_unclipped = (value - return_train_batch).pow(2)
+                v_loss_clipped = (v_clipped - return_train_batch).pow(2)
+                v_loss = torch.max(v_loss_unclipped, v_loss_clipped).mean()
 
                 # calculate total loss
-                loss = -surrogate_loss + self.value_coefficient * v_loss - self.entropy_coefficient * entropy
+                loss = -surrogate_loss + self.value_coefficient * v_loss - ent_coef * entropy
 
                 # update network
                 self.optim.zero_grad()
